@@ -299,35 +299,46 @@ render: |
         set:
           source: sequence
           set:
+            {{- if eq .firmware ">=01.01.00.28.15" }}
+            - source: const
+              value: 0xFFFFFFFF
+              set:
+                source: modbus
+                {{- include "modbus" . | indent 14 }}
+                register:
+                  address: 60318
+                  type: writemultiple
+                  decode: uint32
+            - source: const
+              value: 0xFFFFFFFF
+              set:
+                source: modbus
+                {{- include "modbus" . | indent 14 }}
+                register:
+                  address: 60320
+                  type: writemultiple
+                  decode: uint32
+            {{- end }}
             - source: const
               value: 2
               set:
                 source: modbus
                 {{- include "modbus" . | indent 14 }}
                 register:
-                  address: 60310 # Energy Storage Forced Charging/Discharging (0 = Forced charging, 1 = Forced discharging, 2 = Exit forced charging/discharging, 99 = Pause)
+                  address: 60310
                   type: writemultiple
                   decode: uint16
-            {{- if eq .firmware ">=01.01.00.28.15" }}
+            - source: sleep
+              duration: 1s
             - source: const
-              value: 0xFFFFFFFF # No limit
+              value: 0
               set:
                 source: modbus
                 {{- include "modbus" . | indent 14 }}
                 register:
-                  address: 60318 # Energy Storage Maximum Charging Power (kW * 1000)
+                  address: 60301
                   type: writemultiple
-                  decode: uint32
-            - source: const
-              value: 0xFFFFFFFF # No limit
-              set:
-                source: modbus
-                {{- include "modbus" . | indent 14 }}
-                register:
-                  address: 60320 # Energy Storage Maximum Discharging Power (kW * 1000)
-                  type: writemultiple
-                  decode: uint32
-            {{- end }}
+                  decode: uint16
       - case: 2 # holddischarge -> No discharging
         set:
           source: sequence
