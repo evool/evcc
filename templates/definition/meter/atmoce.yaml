@@ -350,6 +350,15 @@ render: |
                   type: writemultiple
                   decode: uint32
             {{- end }}
+            - source: const
+              value: 0 # Local Communication
+              set:
+                source: modbus
+                {{- include "modbus" . | indent 14 }}
+                register:
+                  address: 60301 # Energy Storage Communication Control Mode
+                  type: writemultiple
+                  decode: uint16
       - case: 2 # holddischarge -> No discharging
         set:
           source: sequence
